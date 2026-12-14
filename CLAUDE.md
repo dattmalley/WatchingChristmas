@@ -46,6 +46,7 @@ There is no separate "global" file. Each guide ends with a **Global Top Ten** se
 - **Welcome card:** shows on **every visit** (Matt, 26 Nov 2026; it used to show on the first visit only). It contains:
   - the title in Cherry Swash red with a drop shadow and no outline;
   - the line "Spin the globe and tap a country to see the Christmas films it watches most, ranked, rated and linked straight to the stream.";
+  - a **quiet ✕** at the top right (Matt, 14 Dec 2026): no circle behind it, a faint cross that brightens on hover or focus, so it is there but easy to miss; tapping the background and Esc still close the card;
   - **no mode toggle** (Matt, 14 Dec 2026: removed from the welcome card as confusing; it stays in the country panel, and Global Top 10 stays the default);
   - three CTAs, in this order and spelling: **"🎄 <detected country>"** (just the country name; flies there and opens its panel, or the Santa card if it has no data in the current mode), **"☆ Global Top 10"** (opens the world list) and **"Explore the Globe"** (closes the card). Icons kept. Desktop, laptop and tablet: one row, left-aligned, three equal-width buttons, 12px gap, same padding, label centred (the card is 720px wide to fit them). Phones (≤640px): stacked full-width, same size.
   The country is guessed from the time zone, then the browser language, falling back to the United Kingdom. The artifact host blocks the geolocation API, so there's no permission prompt. (This replaced the earlier "Open United Kingdom" and "Spin to my country" buttons; see section 4.)
