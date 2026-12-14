@@ -138,17 +138,14 @@ header.bar {
 .scrim { position: fixed; inset: 0; z-index: 10; background: rgba(12,4,6,.55); backdrop-filter: blur(3px); }
 .welcome {
   position: fixed; z-index: 12; left: 50%; top: 50%; transform: translate(-50%,-50%);
-  width: min(640px, calc(100vw - 24px)); max-height: calc(100% - 32px); overflow-y: auto;
+  width: min(720px, calc(100vw - 24px)); max-height: calc(100% - 32px); overflow-y: auto;   /* 720: room for three equal buttons in one row */
   background: linear-gradient(160deg, rgba(58,19,23,.94), rgba(23,10,12,.96));
   border: 1px solid rgba(255,255,255,.14); border-radius: var(--r-lg); box-shadow: 0 40px 90px rgba(0,0,0,.6);
-  padding: 40px 40px 34px; display: grid; gap: 18px;
+  padding: 40px 40px 34px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;   /* one column that never grows past the card */
 }
 .welcome:focus { outline: none; }
 .welcome h1 { margin: 0; font-size: clamp(42px, 8vw, 68px); text-shadow: 0 5px 0 rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.45); text-wrap: balance; }
 .welcome p { margin: 0; font-size: 17px; color: rgba(255,244,241,.86); max-width: 46ch; }
-.welcome .mode { display: grid; gap: 8px; justify-items: start; }
-.welcome .mode-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,244,241,.7); font-weight: 600; }
-.welcome .mode-help { font-size: 13.5px; color: rgba(255,244,241,.78); min-height: 2.9em; max-width: 52ch; }
 .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .x {
   position: absolute; right: 18px; top: 18px; width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
@@ -256,12 +253,22 @@ header.bar {
 .nodata .msg { margin: 0; font: 700 22px/1.1 var(--title); letter-spacing: .02em; color: var(--snow); background: rgba(0,0,0,.16); border-radius: 999px; padding: 6px 16px; }
 .nodata .why { margin: 0; font-size: 13.5px; color: rgba(255,244,241,.85); max-width: 32ch; }
 .nodata .cta-row { justify-content: center; margin-top: 6px; }
+/* welcome card buttons: one row of three equal-width buttons, left-aligned, labels centred.
+   Each column is as wide as the widest button; if the row would overflow, all three shrink equally. */
+.w-ctas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; width: max-content; max-width: 100%; justify-self: start; margin-top: 4px; }
+.w-ctas .btn { justify-content: center; text-align: center; min-width: 0; padding: 12px 16px; border: 1px solid transparent; }
+@media (min-width: 641px) and (max-width: 820px) { .welcome { padding-left: 20px; padding-right: 20px; } }
+@media (min-width: 641px) and (max-width: 700px) { .w-ctas { gap: 10px; } .w-ctas .btn { font-size: 15px; padding-left: 12px; padding-right: 12px; } }
+.w-ctas .btn-ghost { border-color: var(--glass-line); }
+.w-ctas .btn svg, .w-ctas .btn .emoji { flex: none; }
+.w-ctas .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nodata .btn-snow { background: var(--snow); color: var(--holly); box-shadow: 0 8px 20px rgba(0,0,0,.2); }
 .nodata .btn-snow:hover { background: #fff; }
 
 @media (max-width: 640px) {
   .welcome { padding: 34px 20px 24px; top: auto; bottom: 0; transform: translateX(-50%); border-radius: 28px 28px 0 0; width: 100vw; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
   .welcome p { font-size: 15.5px; }
+  .w-ctas { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; width: 100%; }
   .modal { width: 100vw; height: calc(100% - 28px); top: auto; bottom: 0; transform: translateX(-50%); border-radius: 28px 28px 0 0; }
   .modal-head { padding: 22px 16px 12px; }
   .head-top { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "title close" "seg seg" "sub sub"; gap: 12px; }
@@ -337,8 +344,6 @@ header.bar {
   .key-panel h4 { font-size: 12px; }
   .tip { font-size: 14px; }
   .mode-chip { font-size: 13px; }
-  .welcome .mode-label { font-size: 12px; }
-  .welcome .mode-help { font-size: 14.5px; }
   .btn { min-height: 46px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -377,26 +382,18 @@ header.bar {
   </button>
   <h1 class="wordmark" id="wTitle">Watching Christmas</h1>
   <p>Spin the globe and tap a country to see the Christmas films it watches most, ranked, rated and linked straight to the stream.</p>
-  <div class="mode">
-    <span class="mode-label" id="wModeLabel">Show me</span>
-    <div class="seg" role="radiogroup" aria-labelledby="wModeLabel" data-seg>
-      <button type="button" role="radio" data-mode="us">Global Top 10</button>
-      <button type="button" role="radio" data-mode="local">Country specific</button>
-    </div>
-    <div class="mode-help" id="wHelp"></div>
-  </div>
-  <div class="cta-row">
-    <button class="btn btn-red" id="openMine" type="button">
+  <div class="cta-row w-ctas">
+    <button class="btn btn-red" id="openMine" type="button" aria-label="Open United Kingdom">
       <span class="emoji" aria-hidden="true">🎄</span>
-      <span id="openMineLbl">Open United Kingdom</span>
+      <span class="lbl" id="openMineLbl">United Kingdom</span>
     </button>
     <button class="btn btn-ghost" id="openGlobal" type="button">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      Global Top 10
+      <span class="lbl">Global Top 10</span>
     </button>
     <button class="btn btn-ghost" id="explore" type="button">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-      Explore the globe
+      <span class="lbl">Explore the Globe</span>
     </button>
   </div>
 </section>
@@ -685,7 +682,6 @@ function renderKey() {
 function setMode(m, { rerender = true } = {}) {
   mode = m; store.set("cw-mode", m);
   document.querySelectorAll("[data-seg] button").forEach(b => b.setAttribute("aria-checked", b.dataset.mode === m));
-  $("#wHelp").textContent = MODES[m].help;
   $("#modeChip").textContent = MODES[m].label;
   renderKey(); repaint();
   if (rerender && current && !$("#modal").hidden) {
@@ -732,7 +728,7 @@ let myISO = "GB";
 function setMyCountry() {
   const known = visitorISO && (features.some(f => f.properties.iso === visitorISO) || MARKERS.some(d => d.iso === visitorISO) || MARKETS[visitorISO]);
   myISO = known ? visitorISO : (features.length ? "GB" : (visitorISO || "GB"));
-  $("#openMineLbl").textContent = `Open ${nameOf(myISO)}`;
+  $("#openMineLbl").textContent = nameOf(myISO); $("#openMine").setAttribute("aria-label", `Open ${nameOf(myISO)}`);
 }
 setMyCountry();
 $("#openMine").addEventListener("click", () => closeWelcome(() => {
